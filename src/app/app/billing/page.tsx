@@ -11,8 +11,8 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
   const sb = await supabaseServer(); const { data: { user } } = await sb.auth.getUser();
   const acct = await getAccount(sb, user!.id);
   const [{ data: claims }, { data: usage }] = await Promise.all([
-    sb.from('tt_payment_claims').select('*').order('created_at', { ascending: false }).limit(10),
-    sb.from('tt_usage_events').select('kind,credits,created_at').order('created_at', { ascending: false }).limit(10),
+    sb.from('tlt_payment_claims').select('*').order('created_at', { ascending: false }).limit(10),
+    sb.from('tlt_usage_events').select('kind,credits,created_at').order('created_at', { ascending: false }).limit(10),
   ]);
   const pct = Math.min(100, Math.round((acct.used / acct.plan.credits) * 100));
   return (

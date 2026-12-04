@@ -47,19 +47,19 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const { id } = await params; const { tab: t } = await searchParams;
   const tab = (TABS as readonly string[]).includes(t ?? '') ? (t as typeof TABS[number]) : 'tasks';
   const sb = await supabaseServer(); const { data: { user } } = await sb.auth.getUser();
-  const { data: project } = await sb.from('tt_projects').select('*').eq('id', id).maybeSingle(); if (!project) notFound();
+  const { data: project } = await sb.from('tlt_projects').select('*').eq('id', id).maybeSingle(); if (!project) notFound();
   const [{ data: rows }, { data: analyses }, acct, { data: files }] = await Promise.all([
-    sb.from('tt_tasks').select('*').eq('project_id', id).order('position'),
-    sb.from('tt_analyses').select('*').eq('project_id', id).order('created_at', { ascending: false }).limit(30),
+    sb.from('tlt_tasks').select('*').eq('project_id', id).order('position'),
+    sb.from('tlt_analyses').select('*').eq('project_id', id).order('created_at', { ascending: false }).limit(30),
     getAccount(sb, user!.id),
-    sb.storage.from('tt-project-files').list(`${user!.id}/${id}`),
+    sb.storage.from('tlt-project-files').list(`${user!.id}/${id}`),
   ]);
   const tasks: Row[] = (rows ?? []) as Row[];
   const tin: TaskIn[] = tasks.map(r => ({ code: r.code, name: r.name, duration: Number(r.duration), preds: r.predecessors ?? [], percent: r.percent_complete }));
   const errs = validate(tin); const base = !errs.length && tin.length ? cpm(tin) : null;
   const deadlineDays = project.deadline ? diffDays(project.start_date, project.deadline) : null;
   const latest = (k: string) => (analyses ?? []).find(a => a.kind === k);
-  const signed = await Promise.all((files ?? []).map(async f => ({ name: f.name, url: (await sb.storage.from('tt-project-files').createSignedUrl(`${user!.id}/${id}/${f.name}`, 300)).data?.signedUrl })));
+  const signed = await Promise.all((files ?? []).map(async f => ({ name: f.name, url: (await sb.storage.from('tlt-project-files').createSignedUrl(`${user!.id}/${id}/${f.name}`, 300)).data?.signedUrl })));
 
   return (
     <div className="mx-auto max-w-6xl">

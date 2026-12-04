@@ -5,7 +5,7 @@ import { updateProfile } from '../actions';
 export const metadata = { title: 'Settings' };
 export default async function Settings() {
   const sb = await supabaseServer(); const { data: { user } } = await sb.auth.getUser();
-  const { data: p } = await sb.from('tt_profiles').select('*').eq('id', user!.id).maybeSingle();
+  const { data: p } = await sb.from('tlt_profiles').select('*').eq('id', user!.id).maybeSingle();
   return (
     <div className="mx-auto max-w-2xl"><h1 className="text-3xl">Settings</h1>
       <div className="card mt-8 p-8"><h2 className="text-lg">Profile</h2>

@@ -17,9 +17,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!body.success) return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
   const { kind, ai } = body.data;
 
-  const { data: project } = await sb.from('tt_projects').select('*').eq('id', id).maybeSingle();
+  const { data: project } = await sb.from('tlt_projects').select('*').eq('id', id).maybeSingle();
   if (!project) return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
-  const { data: rows } = await sb.from('tt_tasks').select('*').eq('project_id', id).order('position');
+  const { data: rows } = await sb.from('tlt_tasks').select('*').eq('project_id', id).order('position');
   const tasks: TaskIn[] = (rows ?? []).map(r => ({ code: r.code, name: r.name, duration: Number(r.duration), optimistic: r.optimistic, pessimistic: r.pessimistic, minDuration: r.min_duration, crashCost: r.crash_cost_per_day, preds: r.predecessors ?? [], percent: r.percent_complete, owner: r.owner }));
   if (!tasks.length) return NextResponse.json({ error: 'Add at least one task first.' }, { status: 400 });
   const errs = validate(tasks);
@@ -57,10 +57,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   }
   const charged = aiError ? CREDIT_COST[kind] : cost; // no AI charge when the AI step failed
 
-  const { data: saved, error } = await sb.from('tt_analyses').insert({ project_id: id, user_id: user.id, kind, result, ai_summary }).select('id').single();
+  const { data: saved, error } = await sb.from('tlt_analyses').insert({ project_id: id, user_id: user.id, kind, result, ai_summary }).select('id').single();
   if (error) return NextResponse.json({ error: 'Could not save the analysis. Has the database migration been applied?' }, { status: 500 });
-  await sb.from('tt_usage_events').insert({ user_id: user.id, kind: wantAI && !aiError ? `${kind}+ai` : kind, credits: charged });
+  await sb.from('tlt_usage_events').insert({ user_id: user.id, kind: wantAI && !aiError ? `${kind}+ai` : kind, credits: charged });
   if (kind === 'forecast' && deadlineDays != null && (result as { probOnTime: number }).probOnTime < 50)
-    await sb.from('tt_notifications').insert({ user_id: user.id, title: `${project.name}: deadline at risk`, body: `Only ${(result as { probOnTime: number }).probOnTime}% of simulated outcomes finish by the deadline.` });
+    await sb.from('tlt_notifications').insert({ user_id: user.id, title: `${project.name}: deadline at risk`, body: `Only ${(result as { probOnTime: number }).probOnTime}% of simulated outcomes finish by the deadline.` });
   return NextResponse.json({ id: saved.id, charged, aiError });
 }
