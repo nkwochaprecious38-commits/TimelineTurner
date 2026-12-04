@@ -3,7 +3,7 @@ import { markAllRead } from '../actions';
 export const metadata = { title: 'Notifications' };
 export default async function Notifications() {
   const sb = await supabaseServer();
-  const { data } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(50);
+  const { data } = await sb.from('tt_notifications').select('*').order('created_at', { ascending: false }).limit(50);
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex items-center justify-between"><h1 className="text-3xl">Notifications</h1><form action={markAllRead}><button className="btn btn-outline btn-sm">Mark all read</button></form></div>

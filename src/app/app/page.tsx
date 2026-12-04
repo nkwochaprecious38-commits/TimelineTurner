@@ -10,10 +10,10 @@ export default async function Dashboard() {
   const sb = await supabaseServer(); const { data: { user } } = await sb.auth.getUser();
   const [acct, { data: projects, error }, { data: tasks }, { data: recent }, { data: prof }] = await Promise.all([
     getAccount(sb, user!.id),
-    sb.from('projects').select('*').order('created_at', { ascending: false }),
-    sb.from('tasks').select('project_id,code,name,duration,predecessors'),
-    sb.from('analyses').select('id,kind,created_at,project_id,projects(name)').order('created_at', { ascending: false }).limit(6),
-    sb.from('profiles').select('full_name').eq('id', user!.id).maybeSingle(),
+    sb.from('tt_projects').select('*').order('created_at', { ascending: false }),
+    sb.from('tt_tasks').select('project_id,code,name,duration,predecessors'),
+    sb.from('tt_analyses').select('id,kind,created_at,project_id,tt_projects(name)').order('created_at', { ascending: false }).limit(6),
+    sb.from('tt_profiles').select('full_name').eq('id', user!.id).maybeSingle(),
   ]);
   if (error) return <SetupNotice />;
   const rows = (projects ?? []).map(p => {
@@ -51,7 +51,7 @@ export default async function Dashboard() {
         </section>
         <section className="card p-5"><h2 className="text-lg">Recent analyses</h2>
           {(recent ?? []).length === 0 ? <p className="mt-4 text-sm text-ink-3">Nothing run yet.</p> : <ul className="mt-4 space-y-3">{(recent ?? []).map(a => (
-            <li key={a.id}><Link href={`/app/projects/${a.project_id}?tab=${a.kind}`} className="flex items-center justify-between rounded-lg p-3 hover:bg-paper"><span><b className="capitalize text-ink-2">{a.kind}</b><span className="block text-xs text-ink-mute">{(a.projects as unknown as { name: string } | null)?.name}</span></span><span className="text-xs text-ink-mute">{new Date(a.created_at).toLocaleDateString()}</span></Link></li>))}</ul>}
+            <li key={a.id}><Link href={`/app/projects/${a.project_id}?tab=${a.kind}`} className="flex items-center justify-between rounded-lg p-3 hover:bg-paper"><span><b className="capitalize text-ink-2">{a.kind}</b><span className="block text-xs text-ink-mute">{(a.tt_projects as unknown as { name: string } | null)?.name}</span></span><span className="text-xs text-ink-mute">{new Date(a.created_at).toLocaleDateString()}</span></Link></li>))}</ul>}
         </section>
       </div>
     </div>
@@ -61,6 +61,6 @@ export default async function Dashboard() {
 function SetupNotice() {
   return (
     <div className="mx-auto max-w-2xl card p-10"><h1 className="text-2xl">One-time database setup needed</h1>
-      <p className="mt-3 leading-7">Sign-in works, but the application tables don’t exist in this Supabase project yet. Open <b>Supabase → SQL Editor</b>, paste the contents of <code className="rounded bg-paper-2 px-1.5">supabase/migrations/001_init.sql</code> from the repository and click <b>Run</b>. Then refresh this page.</p></div>
+      <p className="mt-3 leading-7">Sign-in works, but the application tables don’t exist in this Supabase project yet. Open <b>Supabase → SQL Editor</b>, paste the contents of <code className="rounded bg-paper-2 px-1.5">supabase/migrations/002_tt_schema.sql</code> from the repository and click <b>Run</b>. Then refresh this page.</p></div>
   );
 }

@@ -9,7 +9,7 @@ No-code AI timeline analytics and prediction for agencies — Next.js 15 · Reac
 | Public site | Home (13 sections), 4 product pages, 12 solution pages, ideal-projects (index + 8), pricing, case studies, resources, about, careers, contact, demo, FAQs, trust & security, privacy, comparison |
 | Auth | Sign-up, log-in, log-out, forgot/reset password, session middleware, protected `/app/*` |
 | Application | Dashboard (portfolio health), projects, task editor, CSV import (+ private storage), Gantt, **Analyze** (CPM + 5 schedule-quality checks), **Forecast** (3,000-run Monte Carlo, P50/P80/P90, criticality index), **Tune** (cost-aware compression scenarios), AI briefings, notifications, billing & usage, settings |
-| Backend | Supabase Auth + Postgres + Storage, RLS on every table (`supabase/migrations/001_init.sql`) |
+| Backend | Supabase Auth + Postgres + Storage, RLS on every table (`supabase/migrations/002_tt_schema.sql`) |
 | AI | Gemini (server-side, structured JSON, zod-validated). The model only *narrates* numbers computed by the deterministic engine in `src/lib/engine.ts` |
 | Payments | Selar hosted checkout links; plans activate only via a verified webhook (never a redirect) |
 
@@ -20,7 +20,7 @@ npm install
 cp .env.example .env.local      # fill in values
 ```
 
-1. **Database (required once).** Supabase Dashboard → SQL Editor → paste `supabase/migrations/001_init.sql` → Run.
+1. **Database (required once).** Supabase Dashboard → SQL Editor → paste `supabase/migrations/002_tt_schema.sql` → Run.
 2. **Auth URLs.** Supabase → Authentication → URL Configuration: set *Site URL* to your deployed URL and add `https://YOUR-DOMAIN/auth/callback` (and `http://localhost:3000/auth/callback`) to *Redirect URLs* — needed for password-reset links.
 3. **Email.** Supabase's built-in mailer is heavily rate-limited; configure custom SMTP for production. If you want email confirmation, enable *Confirm email* in Auth settings — the app handles both modes.
 4. `npm run dev`

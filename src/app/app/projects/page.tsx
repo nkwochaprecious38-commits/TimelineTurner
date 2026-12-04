@@ -5,7 +5,7 @@ import { loadSample } from '../actions';
 export const metadata = { title: 'Projects' };
 export default async function Projects() {
   const sb = await supabaseServer();
-  const { data: projects } = await sb.from('projects').select('id,name,client,status,start_date,deadline,created_at').order('created_at', { ascending: false });
+  const { data: projects } = await sb.from('tt_projects').select('id,name,client,status,start_date,deadline,created_at').order('created_at', { ascending: false });
   return (
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl">Projects</h1><div className="flex gap-3"><form action={loadSample}><button className="btn btn-outline btn-sm">Load sample</button></form><Link href="/app/projects/new" className="btn btn-primary btn-sm"><Plus size={16} />New project</Link></div></div>
